@@ -3,113 +3,247 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Finanças Família</title>
+<title>Finanças Família Pro</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{50:'#eef2ff',100:'#e0e7ff',500:'#6366f1',600:'#4f46e5',700:'#4338ca',900:'#312e81'}}}}}</script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 body{font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent}
-::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:rgba(100,116,139,.3);border-radius:4px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(100,116,139,.35);border-radius:6px}
 .phone-frame{box-shadow:0 25px 50px -12px rgba(0,0,0,.4)}
 </style>
 </head>
-<body class="bg-slate-900 text-slate-100 h-full flex items-center justify-center m-0 p-0 overflow-hidden">
-<div class="w-full h-full sm:max-w-md sm:h-[90vh] sm:max-h-[850px] sm:rounded-[40px] sm:border-[8px] sm:border-slate-800 phone-frame bg-slate-950 flex flex-col relative overflow-hidden shadow-2xl">
-<div class="bg-slate-950/80 backdrop-blur-md px-6 py-2.5 flex justify-between items-center text-xs font-semibold text-slate-400 z-30 select-none">
-<span id="current-time">10:54</span>
-<div class="w-20 h-4 bg-slate-800 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-2 hidden sm:block"></div>
-<div class="flex items-center space-x-2">
-<span id="sync-status" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-<span class="text-[10px]" id="sync-label">Aguardando login...</span>
-<div class="w-5 h-2.5 border border-slate-400 rounded-sm p-0.5 flex items-center"><div class="w-full h-full bg-slate-300 rounded-2xs"></div></div>
-</div>
-</div>
+<body class="bg-slate-950 text-slate-100 h-full m-0 p-0 overflow-hidden select-none">
 
-<header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-3 py-3 flex items-center justify-between z-20 gap-1">
-<div>
-<h1 class="text-sm font-bold text-white flex items-center gap-1.5"><span id="header-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>Finanças Família</h1>
-<div class="text-[10px] text-slate-400 truncate max-w-[110px]" id="user-info-text">Desconectado</div>
-</div>
-<div class="flex items-center gap-1">
-<select id="month-select" class="bg-slate-800 border border-slate-700 text-[11px] font-medium rounded-xl px-1.5 py-1 text-slate-200 focus:outline-none cursor-pointer">
-<option value="0">Jan</option><option value="1">Fev</option><option value="2">Mar</option><option value="3">Abr</option><option value="4">Mai</option><option value="5">Jun</option><option value="6">Jul</option><option value="7">Ago</option><option value="8">Set</option><option value="9">Out</option><option value="10">Nov</option><option value="11">Dez</option>
-</select>
-<select id="year-select" class="bg-slate-800 border border-slate-700 text-[11px] font-medium rounded-xl px-1.5 py-1 text-slate-200 focus:outline-none cursor-pointer">
-</select>
-<button onclick="handleLogout()" class="bg-slate-800 text-slate-300 p-1.5 rounded-xl border border-slate-700" title="Sair"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
-<button onclick="openAddModal()" class="bg-indigo-600 text-white p-1.5 rounded-xl shadow-lg shadow-indigo-600/30" title="Adicionar"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
-</div>
-</header>
+<!-- CONTAINER PRINCIPAL (Alterna classes dinamicamente entre Mobile e PC) -->
+<div id="app-shell" class="w-full h-full flex flex-col relative overflow-hidden">
 
-<main id="app-content" class="flex-1 overflow-y-auto pb-24 pt-4 px-4 space-y-4">
-</main>
+  <!-- ================= BARRA LATERAL (APENAS PC) ================= -->
+  <aside id="desktop-sidebar" class="hidden w-64 bg-slate-900 border-r border-slate-800 flex-col justify-between p-5 shrink-0 z-30">
+    <div class="space-y-6">
+      <!-- Logo / Título -->
+      <div class="flex items-center gap-3 px-2">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-white flex items-center gap-2">
+            Finanças Família
+            <span id="desktop-header-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          </h1>
+          <span class="text-[11px] text-slate-400" id="desktop-sync-label">Aguardando login...</span>
+        </div>
+      </div>
 
-<nav class="absolute bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800/80 px-1 py-2 flex justify-around items-center z-30 shadow-lg">
-<button onclick="switchTab('overview')" id="nav-overview" class="flex flex-col items-center justify-center w-14 py-1 text-indigo-400 transition"><i data-lucide="pie-chart" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Geral</span></button>
-<button onclick="switchTab('gleyce')" id="nav-gleyce" class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="user" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Dia 5</span></button>
-<button onclick="switchTab('guilherme15')" id="nav-guilherme15" class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="calendar" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Dia 15</span></button>
-<button onclick="switchTab('guilherme30')" id="nav-guilherme30" class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="calendar-check" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Dia 30</span></button>
-<button onclick="switchTab('fixed')" id="nav-fixed" class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="repeat" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Fixas</span></button>
-<button onclick="switchTab('list')" id="nav-list" class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="list-checks" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Contas</span></button>
-</nav>
+      <!-- Menu de Navegação Lateral -->
+      <nav class="space-y-1.5" id="desktop-nav">
+        <button onclick="switchTab('overview')" id="d-nav-overview" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600/15 text-indigo-400 border border-indigo-500/20 transition">
+          <i data-lucide="pie-chart" class="w-4 h-4"></i>Visão Geral
+        </button>
+        <button onclick="switchTab('gleyce')" id="d-nav-gleyce" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition">
+          <i data-lucide="user" class="w-4 h-4"></i>Gleyce (Dia 5)
+        </button>
+        <button onclick="switchTab('guilherme15')" id="d-nav-guilherme15" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition">
+          <i data-lucide="calendar" class="w-4 h-4"></i>Guilherme (Dia 15)
+        </button>
+        <button onclick="switchTab('guilherme30')" id="d-nav-guilherme30" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>Guilherme (Dia 30)
+        </button>
+        <button onclick="switchTab('fixed')" id="d-nav-fixed" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition">
+          <i data-lucide="repeat" class="w-4 h-4"></i>Contas Fixas
+        </button>
+        <button onclick="switchTab('gantt')" id="d-nav-gantt" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition">
+          <i data-lucide="bar-chart-horizontal" class="w-4 h-4"></i>Cronograma Gantt
+        </button>
+        <button onclick="switchTab('list')" id="d-nav-list" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition">
+          <i data-lucide="list-checks" class="w-4 h-4"></i>Todas as Contas
+        </button>
+      </nav>
+    </div>
+
+    <!-- Perfil e Sair no Rodapé da Sidebar -->
+    <div class="pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+      <div id="desktop-user-info" class="text-xs text-slate-400 truncate">Desconectado</div>
+      <button onclick="handleLogout()" class="bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 p-2 rounded-xl border border-slate-700 transition" title="Sair">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= ÁREA PRINCIPAL (MOBILE + PC) ================= -->
+  <div id="main-wrapper" class="flex-1 flex flex-col h-full overflow-hidden relative bg-slate-950">
+
+    <!-- Status Bar (APENAS CELULAR) -->
+    <div id="mobile-statusbar" class="bg-slate-950/80 backdrop-blur-md px-6 py-2.5 flex justify-between items-center text-xs font-semibold text-slate-400 z-30 select-none">
+      <span id="current-time">10:54</span>
+      <div class="w-20 h-4 bg-slate-800 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-2 hidden sm:block"></div>
+      <div class="flex items-center space-x-2">
+        <span id="sync-status" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span class="text-[10px]" id="sync-label">Aguardando login...</span>
+        <div class="w-5 h-2.5 border border-slate-400 rounded-sm p-0.5 flex items-center"><div class="w-full h-full bg-slate-300 rounded-2xs"></div></div>
+      </div>
+    </div>
+
+    <!-- Header Principal (Adapta-se para Mobile ou PC) -->
+    <header id="main-header" class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-3 py-3 flex items-center justify-between z-20 gap-2">
+      <!-- Título Mobile -->
+      <div id="mobile-header-title">
+        <h1 class="text-sm font-bold text-white flex items-center gap-1.5"><span id="header-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>Finanças Família</h1>
+        <div class="text-[10px] text-slate-400 truncate max-w-[110px]" id="user-info-text">Desconectado</div>
+      </div>
+
+      <!-- Título PC -->
+      <div id="desktop-header-title" class="hidden">
+        <h2 class="text-lg font-bold text-white" id="desktop-page-title">Visão Geral</h2>
+        <p class="text-xs text-slate-400">Controle financeiro compartilhado</p>
+      </div>
+
+      <!-- Controles de Mês, Ano e Ações -->
+      <div class="flex items-center gap-2">
+        <select id="month-select" class="bg-slate-800 border border-slate-700 text-xs font-medium rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none cursor-pointer">
+          <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+        </select>
+        <select id="year-select" class="bg-slate-800 border border-slate-700 text-xs font-medium rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none cursor-pointer">
+        </select>
+        <button id="mobile-logout-btn" onclick="handleLogout()" class="bg-slate-800 text-slate-300 p-1.5 rounded-xl border border-slate-700" title="Sair"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
+        <button onclick="openAddModal()" id="add-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white p-1.5 rounded-xl shadow-lg shadow-indigo-600/30 flex items-center gap-1.5 transition" title="Adicionar Lançamento">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="desktop-add-label" class="hidden text-xs font-semibold pr-1">Novo Lançamento</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Dinâmico -->
+    <main id="app-content" class="flex-1 overflow-y-auto pb-24 pt-4 px-4 space-y-4">
+    </main>
+
+    <!-- Navegação Inferior (APENAS CELULAR) -->
+    <nav id="mobile-bottom-nav" class="absolute bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800/80 px-1 py-2 flex justify-around items-center z-30 shadow-lg">
+      <button onclick="switchTab('overview')" id="nav-overview" class="flex flex-col items-center justify-center w-12 py-1 text-indigo-400 transition"><i data-lucide="pie-chart" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Geral</span></button>
+      <button onclick="switchTab('gleyce')" id="nav-gleyce" class="flex flex-col items-center justify-center w-12 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="user" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Dia 5</span></button>
+      <button onclick="switchTab('guilherme15')" id="nav-guilherme15" class="flex flex-col items-center justify-center w-12 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="calendar" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Dia 15</span></button>
+      <button onclick="switchTab('guilherme30')" id="nav-guilherme30" class="flex flex-col items-center justify-center w-12 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="calendar-check" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Dia 30</span></button>
+      <button onclick="switchTab('fixed')" id="nav-fixed" class="flex flex-col items-center justify-center w-12 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="repeat" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Fixas</span></button>
+      <button onclick="switchTab('gantt')" id="nav-gantt" class="flex flex-col items-center justify-center w-12 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="bar-chart-horizontal" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Gantt</span></button>
+      <button onclick="switchTab('list')" id="nav-list" class="flex flex-col items-center justify-center w-12 py-1 text-slate-400 hover:text-slate-200 transition"><i data-lucide="list-checks" class="w-4 h-4 mb-0.5"></i><span class="text-[9px] font-medium">Contas</span></button>
+    </nav>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="absolute top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl z-50 opacity-0 pointer-events-none flex items-center gap-2 transition-opacity"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span id="toast-msg">Salvo!</span></div>
+  </div>
+</div>
 
 <!-- Modal Login Google -->
 <div id="login-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
-<div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-5 shadow-2xl text-center">
-<div class="w-14 h-14 bg-indigo-600/20 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto border border-indigo-500/30">
-<i data-lucide="users" class="w-7 h-7"></i>
-</div>
-<div>
-<h3 class="text-lg font-bold text-white">Finanças Família</h3>
-<p class="text-xs text-slate-400 mt-1">Acesso permitido para Guilherme & Gleyce</p>
-</div>
-<button type="button" onclick="handleGoogleLogin()" id="google-btn" class="w-full bg-white hover:bg-slate-100 text-slate-900 font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-3 shadow-lg active:scale-98">
-<svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-Entrar com o Google
-</button>
-<p id="login-error" class="text-xs text-rose-400 hidden text-center"></p>
-</div>
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-5 shadow-2xl text-center">
+    <div class="w-14 h-14 bg-indigo-600/20 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto border border-indigo-500/30">
+      <i data-lucide="users" class="w-7 h-7"></i>
+    </div>
+    <div>
+      <h3 class="text-lg font-bold text-white">Finanças Família</h3>
+      <p class="text-xs text-slate-400 mt-1">Acesso permitido para Guilherme & Gleyce</p>
+    </div>
+    <button type="button" onclick="handleGoogleLogin()" id="google-btn" class="w-full bg-white hover:bg-slate-100 text-slate-900 font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-3 shadow-lg active:scale-98">
+      <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+      Entrar com o Google
+    </button>
+    <p id="login-error" class="text-xs text-rose-400 hidden text-center"></p>
+  </div>
 </div>
 
-<!-- Modal Adicionar -->
+<!-- Modal Unificado: Criar e Editar Lançamento -->
 <div id="add-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-<div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
-<div class="flex justify-between items-center"><h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="plus-circle" class="w-5 h-5 text-indigo-500"></i>Novo Lançamento</h3><button onclick="toggleModal('add-modal',false)" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-<form id="transaction-form" onsubmit="handleFormSubmit(event)" class="space-y-3">
-<div><label class="block text-xs font-medium text-slate-400 mb-1">Ciclo</label><select id="form-cycle" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200"><option value="gleyce">Gleyce (Dia 5)</option><option value="guilherme15">Guilherme (Dia 15)</option><option value="guilherme30">Guilherme (Dia 30)</option></select></div>
-<div><label class="block text-xs font-medium text-slate-400 mb-1">Tipo</label><select id="form-type" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200"><option value="expense">Despesa</option><option value="income">Receita</option></select></div>
-<div><label class="block text-xs font-medium text-slate-400 mb-1">Descrição</label><input type="text" id="form-desc" required placeholder="Ex: Aluguel / Internet" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200"></div>
-<div><label class="block text-xs font-medium text-slate-400 mb-1">Valor (R$)</label><input type="number" step="0.01" id="form-value" required placeholder="0.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200"></div>
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center">
+      <h3 class="text-base font-bold text-white flex items-center gap-2" id="modal-form-title">
+        <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-500"></i>Novo Lançamento
+      </h3>
+      <button onclick="toggleModal('add-modal',false)" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <form id="transaction-form" onsubmit="handleFormSubmit(event)" class="space-y-3">
+      <input type="hidden" id="edit-id">
+      <input type="hidden" id="edit-group-key">
+      <input type="hidden" id="edit-orig-cycle">
 
-<div class="flex items-center gap-2 pt-1">
-<input type="checkbox" id="form-is-fixed" class="w-4 h-4 rounded border-slate-700 text-indigo-600 focus:ring-indigo-500 bg-slate-800 cursor-pointer">
-<label for="form-is-fixed" class="text-xs font-medium text-slate-300 cursor-pointer flex items-center gap-1.5">
-<i data-lucide="repeat" class="w-3.5 h-3.5 text-indigo-400"></i> Conta Fixa (Repetir nos 24 meses)
-</label>
-</div>
+      <!-- Tipo de Lançamento + Modalidade -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Tipo de Lançamento</label>
+          <select id="form-type" onchange="updateTypeAndSuggestion()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200">
+            <option value="expense">Despesa</option>
+            <option value="income">Receita</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Modalidade</label>
+          <select id="form-payment-mode" onchange="toggleInstallmentField()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200">
+            <option value="single">À Vista</option>
+            <option value="installment">A Prazo (Parcelado)</option>
+            <option value="fixed">Conta Fixa Recorrente</option>
+          </select>
+        </div>
+      </div>
 
-<button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl shadow-lg text-sm mt-2">Salvar</button>
-</form>
-</div>
-</div>
+      <!-- Campo dinâmico para N vezes parcelado -->
+      <div id="add-installment-container" class="hidden">
+        <label class="block text-xs font-medium text-amber-400 mb-1 font-semibold">Quantidade de Parcelas (Vezes)</label>
+        <input type="number" min="2" max="60" id="form-installments-count" value="2" oninput="updateInstallmentTotalPreview()" class="w-full bg-slate-800 border border-amber-500/50 rounded-xl px-3 py-2 text-sm text-amber-200 focus:outline-none focus:ring-1 focus:ring-amber-500">
+      </div>
 
-<!-- Modal Editar -->
-<div id="edit-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-<div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
-<div class="flex justify-between items-center"><h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="edit-3" class="w-5 h-5 text-indigo-500"></i>Editar Lançamento</h3><button onclick="toggleModal('edit-modal',false)" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-<form id="edit-transaction-form" onsubmit="handleEditSubmit(event)" class="space-y-3">
-<input type="hidden" id="edit-id">
-<input type="hidden" id="edit-cycle-key">
-<div><label class="block text-xs font-medium text-slate-400 mb-1">Descrição</label><input type="text" id="edit-desc" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200"></div>
-<div><label class="block text-xs font-medium text-slate-400 mb-1">Valor (R$)</label><input type="number" step="0.01" id="edit-value" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200"></div>
-<button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl shadow-lg text-sm mt-2">Atualizar</button>
-</form>
-</div>
-</div>
+      <!-- DIVISÃO: Ciclo / Integrante + Data Real (Vencimento ou Recebimento) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1" id="form-cycle-label">Pagar no Ciclo / Integrante</label>
+          <select id="form-cycle" onchange="updateCycleSuggestion()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200">
+            <option value="gleyce">Gleyce (Dia 5)</option>
+            <option value="guilherme15">Guilherme (Dia 15)</option>
+            <option value="guilherme30">Guilherme (Dia 30)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1" id="form-due-day-label">Dia do Vencimento (1 a 31)</label>
+          <input type="number" min="1" max="31" id="form-due-day" required placeholder="Ex: 10" oninput="updateCycleSuggestion()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+      </div>
 
-<div id="toast" class="absolute top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl z-50 opacity-0 pointer-events-none flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span id="toast-msg">Salvo!</span></div>
+      <!-- Card Inteligente de Sugestão de Ciclo -->
+      <div id="cycle-suggestion-box" class="hidden bg-indigo-950/60 border border-indigo-500/30 rounded-2xl p-3 space-y-1.5 transition-all">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+            <div class="text-[11px] leading-relaxed text-slate-200" id="cycle-suggestion-text"></div>
+          </div>
+          <button type="button" id="apply-suggestion-btn" onclick="applySuggestedCycle()" class="shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold px-2.5 py-1.5 rounded-lg shadow transition">
+            Aplicar
+          </button>
+        </div>
+      </div>
+
+      <div><label class="block text-xs font-medium text-slate-400 mb-1">Descrição</label><input type="text" id="form-desc" required placeholder="Ex: Mercado / Celular / Salário" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200"></div>
+      
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1" id="form-value-label">Valor (R$)</label>
+        <input type="number" step="0.01" id="form-value" required placeholder="0.00" oninput="updateInstallmentTotalPreview()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200">
+        
+        <!-- Preview em tempo real do Total da Conta Parcelada -->
+        <div id="installment-total-box" class="hidden mt-2 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span class="text-xs text-amber-300 font-medium flex items-center gap-1.5">
+            <i data-lucide="calculator" class="w-3.5 h-3.5"></i>Total da Conta (<span id="preview-inst-count">2</span>x):
+          </span>
+          <span class="text-sm font-extrabold text-amber-400" id="preview-inst-total">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1" id="paid-checkbox-container">
+        <input type="checkbox" id="form-paid" class="w-4 h-4 rounded border-slate-700 text-indigo-600 focus:ring-indigo-500 bg-slate-800 cursor-pointer">
+        <label for="form-paid" class="text-xs font-medium text-slate-300 cursor-pointer">Marcar como Pago / Concluído</label>
+      </div>
+
+      <button type="submit" id="form-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl shadow-lg text-sm mt-2">Salvar Lançamento</button>
+    </form>
+  </div>
 </div>
 
 <script type="module">
@@ -118,16 +252,90 @@ import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChang
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const currentYr = new Date().getFullYear();
-const YEARS = [currentYr - 1, currentYr, currentYr + 1];
+const YEARS = [currentYr - 1, currentYr, currentYr + 1, currentYr + 2, currentYr + 3];
 
 window.appState={
+  isDesktop: false,
   currentTab: 'overview',
   selectedYear: currentYr,
   selectedMonth: new Date().getMonth(),
+  selectedGanttMonth: null,
+  suggestedCycleKey: null,
   transactions: {},
   gleycePhoto: null,
   guilhermePhoto: null
 };
+
+// ================= DETECÇÃO DE DISPOSITIVO (CELULAR VS PC) =================
+function detectDeviceAndApplyLayout() {
+  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  const isSmallScreen = window.innerWidth < 768;
+  const isDesktop = !isMobileUA && !isSmallScreen;
+
+  const changed = window.appState.isDesktop !== isDesktop;
+  window.appState.isDesktop = isDesktop;
+
+  const body = document.body;
+  const shell = document.getElementById('app-shell');
+  const sidebar = document.getElementById('desktop-sidebar');
+  const statusbar = document.getElementById('mobile-statusbar');
+  const bottomNav = document.getElementById('mobile-bottom-nav');
+  const mobTitle = document.getElementById('mobile-header-title');
+  const deskTitle = document.getElementById('desktop-header-title');
+  const mobLogout = document.getElementById('mobile-logout-btn');
+  const deskAddLabel = document.getElementById('desktop-add-label');
+  const header = document.getElementById('main-header');
+  const content = document.getElementById('app-content');
+  const mSelect = document.getElementById('month-select');
+
+  if (isDesktop) {
+    body.className = "bg-slate-950 text-slate-100 h-full m-0 p-0 overflow-hidden select-none";
+    shell.className = "w-full h-full flex flex-row relative overflow-hidden";
+    
+    sidebar.classList.remove('hidden');
+    sidebar.classList.add('flex');
+    
+    statusbar.classList.add('hidden');
+    bottomNav.classList.add('hidden');
+    mobTitle.classList.add('hidden');
+    mobLogout.classList.add('hidden');
+    
+    deskTitle.classList.remove('hidden');
+    deskAddLabel.classList.remove('hidden');
+    
+    header.className = "bg-slate-900/60 backdrop-blur border-b border-slate-800 px-8 py-4 flex items-center justify-between z-20 gap-4";
+    content.className = "flex-1 overflow-y-auto p-8 space-y-6 max-w-7xl mx-auto w-full";
+    
+    const fullMonths = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    Array.from(mSelect.options).forEach((opt, idx) => opt.text = fullMonths[idx]);
+  } else {
+    body.className = "bg-slate-900 text-slate-100 h-full flex items-center justify-center m-0 p-0 overflow-hidden select-none";
+    shell.className = "w-full h-full sm:max-w-md sm:h-[90vh] sm:max-h-[850px] sm:rounded-[40px] sm:border-[8px] sm:border-slate-800 phone-frame bg-slate-950 flex flex-col relative overflow-hidden shadow-2xl";
+    
+    sidebar.classList.add('hidden');
+    sidebar.classList.remove('flex');
+    
+    statusbar.classList.remove('hidden');
+    bottomNav.classList.remove('hidden');
+    mobTitle.classList.remove('hidden');
+    mobLogout.classList.remove('hidden');
+    
+    deskTitle.classList.add('hidden');
+    deskAddLabel.classList.add('hidden');
+    
+    header.className = "bg-slate-900/90 backdrop-blur border-b border-slate-800 px-3 py-3 flex items-center justify-between z-20 gap-1";
+    content.className = "flex-1 overflow-y-auto pb-24 pt-4 px-4 space-y-4";
+    
+    const shortMonths = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    Array.from(mSelect.options).forEach((opt, idx) => opt.text = shortMonths[idx]);
+  }
+
+  if (changed && Object.keys(window.appState.transactions).length > 0) {
+    render();
+  }
+}
+
+window.addEventListener('resize', detectDeviceAndApplyLayout);
 
 const ALLOWED_EMAILS = ["rstormer12@gmail.com", "gleyceellendama@gmail.com"];
 
@@ -141,19 +349,166 @@ const firebaseConfig = {
   measurementId: "G-9M44KDM5J5"
 };
 
-let db=null, auth=null, chartInst=null, unsubscribeSnapshot=null;
+let db=null, auth=null, chartInst=null, ganttChartInst=null, ganttDaysChartInst=null, unsubscribeSnapshot=null;
 
 const ySel = document.getElementById('year-select');
-YEARS.forEach(y => {
-  const opt = document.createElement('option');
-  opt.value = y; opt.innerText = y;
-  if(y === currentYr) opt.selected = true;
-  ySel.appendChild(opt);
-});
+if (ySel) {
+  YEARS.forEach(y => {
+    const opt = document.createElement('option');
+    opt.value = y; opt.innerText = y;
+    if(y === currentYr) opt.selected = true;
+    ySel.appendChild(opt);
+  });
+}
 
 setInterval(()=>{const d=new Date(),t=document.getElementById('current-time');if(t)t.innerText=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;},1000);
-window.showToast=m=>{const t=document.getElementById('toast');document.getElementById('toast-msg').innerText=m;t.classList.remove('opacity-0','pointer-events-none');t.classList.add('opacity-100');setTimeout(()=>t.classList.replace('opacity-100','opacity-0'),2500)};
-window.toggleModal=(id,show)=>document.getElementById(id).classList.toggle('hidden',!show);
+window.showToast=m=>{const t=document.getElementById('toast');if(!t)return;document.getElementById('toast-msg').innerText=m;t.classList.remove('opacity-0','pointer-events-none');t.classList.add('opacity-100');setTimeout(()=>t.classList.replace('opacity-100','opacity-0'),2500)};
+window.toggleModal=(id,show)=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',!show);};
+
+window.toggleInstallmentField = () => {
+  const modeEl = document.getElementById('form-payment-mode');
+  const container = document.getElementById('add-installment-container');
+  const totalBox = document.getElementById('installment-total-box');
+  const valueLabel = document.getElementById('form-value-label');
+  if(!modeEl) return;
+  
+  const mode = modeEl.value;
+  if (mode === 'installment') {
+    if(container) container.classList.remove('hidden');
+    if(totalBox) totalBox.classList.remove('hidden');
+    if (valueLabel) valueLabel.innerText = "Valor da Parcela (R$)";
+  } else {
+    if(container) container.classList.add('hidden');
+    if(totalBox) totalBox.classList.add('hidden');
+    if (valueLabel) valueLabel.innerText = "Valor (R$)";
+  }
+  updateInstallmentTotalPreview();
+};
+
+window.updateInstallmentTotalPreview = () => {
+  const mode = document.getElementById('form-payment-mode')?.value;
+  const count = parseInt(document.getElementById('form-installments-count')?.value) || 2;
+  const unitVal = parseFloat(document.getElementById('form-value')?.value) || 0;
+  
+  if (mode === 'installment') {
+    const total = parseFloat((unitVal * count).toFixed(2));
+    const countSpan = document.getElementById('preview-inst-count');
+    const totalSpan = document.getElementById('preview-inst-total');
+    if (countSpan) countSpan.innerText = count;
+    if (totalSpan) totalSpan.innerText = `R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+  }
+  updateCycleSuggestion();
+};
+
+// ================= CÁLCULO E SUGESTÃO DE MELHOR CICLO =================
+window.updateTypeAndSuggestion = () => {
+  const type = document.getElementById('form-type').value;
+  const cycleLabel = document.getElementById('form-cycle-label');
+  const dueLabel = document.getElementById('form-due-day-label');
+  const dueInput = document.getElementById('form-due-day');
+
+  if (type === 'income') {
+    if (cycleLabel) cycleLabel.innerText = "Ciclo / Integrante que Recebe";
+    if (dueLabel) dueLabel.innerText = "Dia do Recebimento (1 a 31)";
+    if (dueInput) dueInput.placeholder = "Ex: 5, 15 ou 30";
+  } else {
+    if (cycleLabel) cycleLabel.innerText = "Pagar no Ciclo / Integrante";
+    if (dueLabel) dueLabel.innerText = "Dia do Vencimento (1 a 31)";
+    if (dueInput) dueInput.placeholder = "Ex: 10";
+  }
+  updateCycleSuggestion();
+};
+
+window.updateCycleSuggestion = () => {
+  const box = document.getElementById('cycle-suggestion-box');
+  const textEl = document.getElementById('cycle-suggestion-text');
+  const applyBtn = document.getElementById('apply-suggestion-btn');
+  if (!box || !textEl) return;
+
+  const type = document.getElementById('form-type').value;
+  const dueDay = parseInt(document.getElementById('form-due-day').value);
+  const currentCycle = document.getElementById('form-cycle').value;
+  const monthlyVal = parseFloat(document.getElementById('form-value').value) || 0;
+
+  if (!dueDay || dueDay < 1 || dueDay > 31) {
+    box.classList.add('hidden');
+    return;
+  }
+
+  const cycleNames = {
+    gleyce: 'Gleyce (Dia 5)',
+    guilherme15: 'Guilherme (Dia 15)',
+    guilherme30: 'Guilherme (Dia 30)'
+  };
+
+  let idealCycle = 'gleyce';
+  let reason = '';
+
+  if (type === 'income') {
+    if (dueDay <= 10) idealCycle = 'gleyce';
+    else if (dueDay <= 22) idealCycle = 'guilherme15';
+    else idealCycle = 'guilherme30';
+
+    window.appState.suggestedCycleKey = idealCycle;
+    box.classList.remove('hidden');
+    textEl.innerHTML = `Recebimento no <strong>dia ${dueDay}</strong>: pertence ao período de <strong>${cycleNames[idealCycle]}</strong>.`;
+    applyBtn.classList.toggle('hidden', currentCycle === idealCycle);
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  if (dueDay >= 1 && dueDay <= 4) {
+    idealCycle = 'guilherme30';
+    reason = `Como vence no <strong>dia ${dueDay}</strong> (antes do dia 5), o ideal é pagar com o fechamento de <strong>Guilherme (Dia 30)</strong> para não atrasar.`;
+  } else if (dueDay >= 5 && dueDay <= 14) {
+    idealCycle = 'gleyce';
+    reason = `Vencendo no <strong>dia ${dueDay}</strong>, o melhor período é <strong>Gleyce (Dia 5)</strong> (recebe logo antes do vencimento).`;
+  } else if (dueDay >= 15 && dueDay <= 29) {
+    idealCycle = 'guilherme15';
+    reason = `Vencendo no <strong>dia ${dueDay}</strong>, o melhor período é <strong>Guilherme (Dia 15)</strong> (recebe antes do vencimento).`;
+  } else {
+    idealCycle = 'guilherme30';
+    reason = `Vencendo no <strong>dia ${dueDay}</strong>, o ideal é pagar no ciclo <strong>Guilherme (Dia 30)</strong>.`;
+  }
+
+  const yr = window.appState.selectedYear;
+  const m = window.appState.selectedMonth;
+  const balances = {
+    gleyce: calcCycle(yr, m, 'gleyce').projectedBalance,
+    guilherme15: calcCycle(yr, m, 'guilherme15').projectedBalance,
+    guilherme30: calcCycle(yr, m, 'guilherme30').projectedBalance
+  };
+
+  let balanceNote = '';
+  if (monthlyVal > 0 && balances[idealCycle] < monthlyVal) {
+    const alt = ['gleyce', 'guilherme15', 'guilherme30'].find(k => k !== idealCycle && balances[k] >= monthlyVal);
+    if (alt) {
+      balanceNote = `<br><span class="text-amber-300">⚠️ Atenção: ${cycleNames[idealCycle]} tem saldo livre de R$ ${balances[idealCycle].toFixed(2)}. Se preferir usar onde há saldo, <strong>${cycleNames[alt]}</strong> tem R$ ${balances[alt].toFixed(2)} livres.</span>`;
+    } else {
+      balanceNote = `<br><span class="text-rose-300">⚠️ Saldo livre atual em ${cycleNames[idealCycle]}: R$ ${balances[idealCycle].toFixed(2)}.</span>`;
+    }
+  } else if (balances[idealCycle] > 0) {
+    balanceNote = `<br><span class="text-emerald-400">✓ Saldo livre no ciclo: R$ ${balances[idealCycle].toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>`;
+  }
+
+  window.appState.suggestedCycleKey = idealCycle;
+  box.classList.remove('hidden');
+  textEl.innerHTML = reason + balanceNote;
+  applyBtn.classList.toggle('hidden', currentCycle === idealCycle);
+  if (window.lucide) lucide.createIcons();
+};
+
+window.applySuggestedCycle = () => {
+  if (window.appState.suggestedCycleKey) {
+    document.getElementById('form-cycle').value = window.appState.suggestedCycleKey;
+    updateCycleSuggestion();
+    showToast('Ciclo sugerido aplicado!');
+  }
+};
+
+function getDefaultDueDay(cycleKey) {
+  return cycleKey === 'gleyce' ? 5 : (cycleKey === 'guilherme15' ? 15 : 30);
+}
 
 function getSeed(){
   let i={};
@@ -178,6 +533,7 @@ function ensureStructure(data){
 }
 
 async function initSync(){
+  detectDeviceAndApplyLayout();
   const app = initializeApp(firebaseConfig);
   db = getFirestore(app);
   auth = getAuth(app);
@@ -211,13 +567,14 @@ window.handleGoogleLogin = async () => {
   const provider = new GoogleAuthProvider();
   const btn = document.getElementById('google-btn');
   try {
-    btn.disabled = true;
-    document.getElementById('login-error').classList.add('hidden');
+    if(btn) btn.disabled = true;
+    const errEl = document.getElementById('login-error');
+    if(errEl) errEl.classList.add('hidden');
     await signInWithPopup(auth, provider);
   } catch (err) {
     showLoginError("Erro ao autenticar com o Google.");
   } finally {
-    btn.disabled = false;
+    if(btn) btn.disabled = false;
   }
 };
 
@@ -229,8 +586,10 @@ window.handleLogout = () => {
 
 function showLoginError(msg) {
   const err = document.getElementById('login-error');
-  err.innerText = msg;
-  err.classList.remove('hidden');
+  if(err){
+    err.innerText = msg;
+    err.classList.remove('hidden');
+  }
 }
 
 function listenDB(){
@@ -258,26 +617,35 @@ function listenDB(){
 }
 
 function setSyncUI(on, r = "") {
-  document.getElementById('sync-status').className = `w-2 h-2 rounded-full ${on ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`;
-  document.getElementById('header-dot').className = `w-2.5 h-2.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-amber-500'}`;
-  document.getElementById('sync-label').innerText = on ? "Sincronizado" : (r || "Offline");
+  const statusEl = document.getElementById('sync-status');
+  if(statusEl) statusEl.className = `w-2 h-2 rounded-full ${on ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`;
+  
+  const headerDot = document.getElementById('header-dot');
+  if(headerDot) headerDot.className = `w-2.5 h-2.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-amber-500'}`;
+
+  const deskDot = document.getElementById('desktop-header-dot');
+  if(deskDot) deskDot.className = `w-2 h-2 rounded-full ${on ? 'bg-emerald-500' : 'bg-amber-500'}`;
+  
+  const syncLabel = document.getElementById('sync-label');
+  if(syncLabel) syncLabel.innerText = on ? "Sincronizado" : (r || "Offline");
+
+  const deskSyncLabel = document.getElementById('desktop-sync-label');
+  if(deskSyncLabel) deskSyncLabel.innerText = on ? "Nuvem Sincronizada" : (r || "Offline");
 
   const user = auth?.currentUser;
   const userInfoText = document.getElementById('user-info-text');
+  const deskUserInfo = document.getElementById('desktop-user-info');
 
   if (on && user) {
-    if (user.photoURL) {
-      userInfoText.innerHTML = `
-        <div class="flex items-center gap-1.5">
-          <img src="${user.photoURL}" alt="Avatar" class="w-4 h-4 rounded-full border border-indigo-400 object-cover">
-          <span class="truncate max-w-[85px]">${user.displayName || user.email}</span>
-        </div>
-      `;
-    } else {
-      userInfoText.innerText = user.email;
-    }
+    const avatarHtml = user.photoURL 
+      ? `<div class="flex items-center gap-2"><img src="${user.photoURL}" alt="Avatar" class="w-5 h-5 rounded-full border border-indigo-400 object-cover"><span class="truncate max-w-[120px] font-medium text-slate-200">${user.displayName || user.email}</span></div>`
+      : `<span class="truncate">${user.email}</span>`;
+    
+    if(userInfoText) userInfoText.innerHTML = avatarHtml;
+    if(deskUserInfo) deskUserInfo.innerHTML = avatarHtml;
   } else {
-    userInfoText.innerText = "Faça Login";
+    if(userInfoText) userInfoText.innerText = "Faça Login";
+    if(deskUserInfo) deskUserInfo.innerText = "Desconectado";
   }
 }
 
@@ -290,53 +658,183 @@ async function persist(){
   }
 }
 
-window.handleFormSubmit=async e=>{
-  e.preventDefault();
-  const c=document.getElementById('form-cycle').value;
-  const t=document.getElementById('form-type').value;
-  const desc=document.getElementById('form-desc').value;
-  const v=parseFloat(document.getElementById('form-value').value);
-  const isFixed=document.getElementById('form-is-fixed').checked;
+window.openAddModal = () => {
+  const form = document.getElementById('transaction-form');
+  if (form) form.reset();
+  
+  document.getElementById('edit-id').value = '';
+  document.getElementById('edit-group-key').value = '';
+  document.getElementById('edit-orig-cycle').value = '';
+  document.getElementById('modal-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-indigo-500"></i>Novo Lançamento`;
+  document.getElementById('form-submit-btn').innerText = 'Salvar Lançamento';
+  document.getElementById('form-payment-mode').value = 'single';
+  document.getElementById('form-due-day').value = '';
 
+  toggleInstallmentField();
+  updateTypeAndSuggestion();
+  toggleModal('add-modal', true);
+  if(window.lucide) lucide.createIcons();
+};
+
+window.openAddModalWithCycle = (c) => {
+  openAddModal();
+  const cycleSelect = document.getElementById('form-cycle');
+  if(cycleSelect) cycleSelect.value = c;
+  updateCycleSuggestion();
+};
+
+window.openEditModal = (c, id) => {
   const yr = window.appState.selectedYear;
   const m = window.appState.selectedMonth;
-  const groupKey = isFixed ? 'fixed_' + Date.now() : null;
+  const item = window.appState.transactions[yr]?.[m]?.[c]?.find(i => i.id === id);
+  
+  if (item) {
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-group-key').value = item.groupKey || '';
+    document.getElementById('edit-orig-cycle').value = c;
+    document.getElementById('modal-form-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-indigo-500"></i>Editar Lançamento`;
+    document.getElementById('form-submit-btn').innerText = 'Atualizar Lançamento';
+    
+    document.getElementById('form-cycle').value = c;
+    document.getElementById('form-type').value = item.type || 'expense';
+    document.getElementById('form-due-day').value = item.dueDay || getDefaultDueDay(c);
+    document.getElementById('form-desc').value = item.desc || '';
+    document.getElementById('form-value').value = item.value || 0;
+    document.getElementById('form-paid').checked = !!item.paid;
 
-  if(isFixed) {
-    YEARS.forEach(y => {
-      for(let month = 0; month < 12; month++) {
-        if(!window.appState.transactions[y]) window.appState.transactions[y] = {};
-        if(!window.appState.transactions[y][month]) window.appState.transactions[y][month] = {gleyce:[],guilherme15:[],guilherme30:[]};
-        
-        window.appState.transactions[y][month][c].push({
-          id: 'tx_' + Date.now() + '_' + y + '_' + month,
-          groupKey: groupKey,
-          desc: desc,
-          value: v,
-          type: t,
-          isFixed: true,
-          paid: false
-        });
+    if (item.isFixed) {
+      document.getElementById('form-payment-mode').value = 'fixed';
+    } else if (item.isInstallment) {
+      document.getElementById('form-payment-mode').value = 'installment';
+      document.getElementById('form-installments-count').value = item.totalInstallments || 2;
+    } else {
+      document.getElementById('form-payment-mode').value = 'single';
+    }
+
+    toggleInstallmentField();
+    updateTypeAndSuggestion();
+    toggleModal('add-modal', true);
+    if(window.lucide) lucide.createIcons();
+  }
+};
+
+window.handleFormSubmit = async e => {
+  e.preventDefault();
+  const editId = document.getElementById('edit-id').value;
+  const origCycle = document.getElementById('edit-orig-cycle').value;
+  const c = document.getElementById('form-cycle').value;
+  const t = document.getElementById('form-type').value;
+  const dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById('form-due-day').value) || getDefaultDueDay(c)));
+  const paymentMode = document.getElementById('form-payment-mode').value;
+  const desc = document.getElementById('form-desc').value.trim();
+  const inputValue = parseFloat(document.getElementById('form-value').value);
+  const isPaid = document.getElementById('form-paid').checked;
+
+  const startYr = window.appState.selectedYear;
+  const startM = window.appState.selectedMonth;
+
+  if (editId) {
+    const sourceCycle = origCycle || c;
+    const list = window.appState.transactions[startYr]?.[startM]?.[sourceCycle] || [];
+    const idx = list.findIndex(i => i.id === editId);
+    if (idx !== -1) {
+      const item = list[idx];
+      item.desc = desc;
+      item.value = inputValue;
+      item.type = t;
+      item.dueDay = dueDay;
+      item.paid = isPaid;
+
+      if (item.isInstallment) {
+        const count = parseInt(document.getElementById('form-installments-count').value) || item.totalInstallments || 2;
+        item.totalInstallments = count;
+        item.totalPurchaseValue = parseFloat((inputValue * count).toFixed(2));
       }
-    });
-    showToast('Conta fixa adicionada!');
+
+      if (sourceCycle !== c) {
+        list.splice(idx, 1);
+        if (!window.appState.transactions[startYr][startM][c]) window.appState.transactions[startYr][startM][c] = [];
+        window.appState.transactions[startYr][startM][c].push(item);
+      }
+      showToast('Lançamento atualizado!');
+    }
   } else {
-    if(!window.appState.transactions[yr][m]) window.appState.transactions[yr][m]={gleyce:[],guilherme15:[],guilherme30:[]};
-    window.appState.transactions[yr][m][c].push({
-      id: 'tx_' + Date.now(),
-      desc: desc,
-      value: v,
-      type: t,
-      isFixed: false,
-      paid: false
-    });
-    showToast('Lançamento salvo!');
+    if (!window.appState.transactions[startYr]) window.appState.transactions[startYr] = {};
+    if (!window.appState.transactions[startYr][startM]) window.appState.transactions[startYr][startM] = {gleyce:[],guilherme15:[],guilherme30:[]};
+
+    if (paymentMode === 'fixed') {
+      const groupKey = 'fixed_' + Date.now();
+      YEARS.forEach(y => {
+        for(let month = 0; month < 12; month++) {
+          if(!window.appState.transactions[y]) window.appState.transactions[y] = {};
+          if(!window.appState.transactions[y][month]) window.appState.transactions[y][month] = {gleyce:[],guilherme15:[],guilherme30:[]};
+          
+          window.appState.transactions[y][month][c].push({
+            id: 'tx_' + Date.now() + '_' + y + '_' + month,
+            groupKey: groupKey,
+            desc: desc,
+            value: inputValue,
+            type: t,
+            dueDay: dueDay,
+            isFixed: true,
+            paid: isPaid
+          });
+        }
+      });
+      showToast('Conta fixa adicionada!');
+    } else if (paymentMode === 'installment') {
+      const count = parseInt(document.getElementById('form-installments-count').value) || 2;
+      const installmentValue = parseFloat(inputValue.toFixed(2));
+      const totalPurchaseValue = parseFloat((installmentValue * count).toFixed(2));
+      const groupKey = 'inst_' + Date.now();
+
+      let curYr = startYr;
+      let curM = startM;
+
+      for (let i = 1; i <= count; i++) {
+        if (!window.appState.transactions[curYr]) window.appState.transactions[curYr] = {};
+        if (!window.appState.transactions[curYr][curM]) window.appState.transactions[curYr][curM] = {gleyce:[],guilherme15:[],guilherme30:[]};
+
+        window.appState.transactions[curYr][curM][c].push({
+          id: 'tx_' + Date.now() + '_' + i,
+          groupKey: groupKey,
+          desc: `${desc} (${i}/${count})`,
+          value: installmentValue,
+          totalPurchaseValue: totalPurchaseValue,
+          type: t,
+          dueDay: dueDay,
+          isInstallment: true,
+          installmentIndex: i,
+          totalInstallments: count,
+          startYear: startYr,
+          startMonth: startM,
+          paid: isPaid
+        });
+
+        curM++;
+        if (curM > 11) {
+          curM = 0;
+          curYr++;
+        }
+      }
+      showToast(`${count}x de R$ ${installmentValue.toFixed(2)} (Total R$ ${totalPurchaseValue.toFixed(2)})!`);
+    } else {
+      window.appState.transactions[startYr][startM][c].push({
+        id: 'tx_' + Date.now(),
+        desc: desc,
+        value: inputValue,
+        type: t,
+        dueDay: dueDay,
+        isFixed: false,
+        paid: isPaid
+      });
+      showToast('Lançamento salvo!');
+    }
   }
 
   await persist();
   render();
   toggleModal('add-modal', false);
-  document.getElementById('transaction-form').reset();
 };
 
 window.togglePaidStatus = async (c, id) => {
@@ -351,45 +849,27 @@ window.togglePaidStatus = async (c, id) => {
   }
 };
 
-window.openEditModal = (c, id) => {
-  const yr = window.appState.selectedYear;
-  const m = window.appState.selectedMonth;
-  const item = window.appState.transactions[yr]?.[m]?.[c]?.find(i => i.id === id);
-  if (item) {
-    document.getElementById('edit-id').value = id;
-    document.getElementById('edit-cycle-key').value = c;
-    document.getElementById('edit-desc').value = item.desc;
-    document.getElementById('edit-value').value = item.value;
-    toggleModal('edit-modal', true);
-  }
-};
-
-window.handleEditSubmit = async e => {
-  e.preventDefault();
-  const yr = window.appState.selectedYear;
-  const m = window.appState.selectedMonth;
-  const id = document.getElementById('edit-id').value;
-  const c = document.getElementById('edit-cycle-key').value;
-  const desc = document.getElementById('edit-desc').value;
-  const val = parseFloat(document.getElementById('edit-value').value);
-
-  const item = window.appState.transactions[yr]?.[m]?.[c]?.find(i => i.id === id);
-  if (item) {
-    item.desc = desc;
-    item.value = val;
-    await persist();
-    render();
-    toggleModal('edit-modal', false);
-    showToast('Atualizado!');
-  }
-};
-
 window.deleteTransaction=async(c,id)=>{
   const yr=window.appState.selectedYear;
   const m=window.appState.selectedMonth;
   if(window.appState.transactions[yr]?.[m]?.[c]){
     window.appState.transactions[yr][m][c]=window.appState.transactions[yr][m][c].filter(i=>i.id!==id);
     await persist();render();showToast('Excluído!');
+  }
+};
+
+window.deleteInstallmentGroup=async(groupKey)=>{
+  if(confirm("Deseja remover TODAS as parcelas desta compra em todos os meses/anos?")){
+    YEARS.forEach(y => {
+      for(let m=0; m<12; m++){
+        if(window.appState.transactions[y]?.[m]){
+          ['gleyce','guilherme15','guilherme30'].forEach(ck=>{
+            window.appState.transactions[y][m][ck] = window.appState.transactions[y][m][ck].filter(i=>i.groupKey !== groupKey);
+          });
+        }
+      }
+    });
+    await persist();render();showToast('Parcelado removido!');
   }
 };
 
@@ -404,21 +884,56 @@ window.deleteFixedGroup=async(groupKey)=>{
         }
       }
     });
-    await persist();render();showToast('Conta fixa removida de tudo!');
+    await persist();render();showToast('Conta fixa removida!');
   }
 };
 
 window.switchTab=id=>{
   window.appState.currentTab=id;
-  document.querySelectorAll('nav button').forEach(b=>b.classList.replace('text-indigo-400','text-slate-400'));
+  
+  document.querySelectorAll('#mobile-bottom-nav button').forEach(b=>b.classList.replace('text-indigo-400','text-slate-400'));
   document.getElementById(`nav-${id}`)?.classList.replace('text-slate-400','text-indigo-400');
+
+  document.querySelectorAll('#desktop-nav button').forEach(b=>{
+    b.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition";
+  });
+  const activeDeskBtn = document.getElementById(`d-nav-${id}`);
+  if(activeDeskBtn) {
+    activeDeskBtn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600/15 text-indigo-400 border border-indigo-500/20 transition";
+  }
+
+  const titles = {
+    overview: 'Visão Geral',
+    gleyce: 'Ciclo Gleyce (Dia 5)',
+    guilherme15: 'Ciclo Guilherme (Dia 15)',
+    guilherme30: 'Ciclo Guilherme (Dia 30)',
+    fixed: 'Contas Fixas Recorrentes',
+    gantt: 'Cronograma Gantt (Fixas, Parceladas e Pontuais)',
+    list: 'Todas as Contas do Mês'
+  };
+  const deskPageTitle = document.getElementById('desktop-page-title');
+  if(deskPageTitle) deskPageTitle.innerText = titles[id] || 'Visão Geral';
+
   render();
 };
 
-document.getElementById('month-select').addEventListener('change',e=>{window.appState.selectedMonth=parseInt(e.target.value);render();});
-document.getElementById('year-select').addEventListener('change',e=>{window.appState.selectedYear=parseInt(e.target.value);render();});
-window.openAddModal=()=>toggleModal('add-modal',true);
-window.openAddModalWithCycle=c=>{document.getElementById('form-cycle').value=c;openAddModal();};
+window.openGanttMonth = (mIdx) => {
+  window.appState.selectedGanttMonth = mIdx;
+  render();
+};
+
+window.closeGanttMonth = () => {
+  window.appState.selectedGanttMonth = null;
+  render();
+};
+
+const mSel = document.getElementById('month-select');
+if (mSel) {
+  mSel.addEventListener('change',e=>{window.appState.selectedMonth=parseInt(e.target.value);render();});
+}
+if (ySel) {
+  ySel.addEventListener('change',e=>{window.appState.selectedYear=parseInt(e.target.value);render();});
+}
 
 function calcCycle(yr,m,c){
   const l=window.appState.transactions[yr]?.[m]?.[c]||[];
@@ -463,19 +978,33 @@ function calcMonth(yr,m){
   };
 }
 
+// Helper para formatar o texto do total parcelado nos cards
+function getInstallmentSummaryLabel(item) {
+  if (!item.isInstallment) return '';
+  const totalInst = item.totalInstallments || 2;
+  const totalVal = item.totalPurchaseValue || parseFloat((item.value * totalInst).toFixed(2));
+  return `<span class="text-[10px] text-amber-400 font-medium block mt-0.5">Total: R$ ${totalVal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${totalInst}x)</span>`;
+}
+
 function render(){
-  document.getElementById('month-select').value=window.appState.selectedMonth;
-  document.getElementById('year-select').value=window.appState.selectedYear;
+  const mSelect = document.getElementById('month-select');
+  if(mSelect) mSelect.value = window.appState.selectedMonth;
+
+  const ySelect = document.getElementById('year-select');
+  if(ySelect) ySelect.value = window.appState.selectedYear;
+
   const c=document.getElementById('app-content');if(!c)return;c.innerHTML='';
   const tab=window.appState.currentTab,yr=window.appState.selectedYear,m=window.appState.selectedMonth;
   if(tab==='overview')renderOverview(c,yr,m);
   else if(tab==='list')renderList(c,yr,m);
   else if(tab==='fixed')renderFixed(c);
+  else if(tab==='gantt')renderGanttView(c,yr);
   else renderCycle(c,yr,m,tab);
   if(window.lucide)lucide.createIcons();
 }
 
 function renderOverview(c,yr,m){
+  const isDesk = window.appState.isDesktop;
   const d=calcMonth(yr,m),mn=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   
   const gleyceImg = window.appState.gleycePhoto 
@@ -490,81 +1019,110 @@ function renderOverview(c,yr,m){
     ? `<img src="${window.appState.guilhermePhoto}" class="w-10 h-10 rounded-xl object-cover border border-purple-500/30">`
     : `<div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">G30</div>`;
 
-  c.innerHTML=`<div class="space-y-4">
+  c.innerHTML=`<div class="space-y-5">
   
-  <div class="bg-gradient-to-br from-indigo-900/80 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-3xl p-5 shadow-xl space-y-4">
-    <div class="flex justify-between items-start">
+  <div class="bg-gradient-to-br from-indigo-900/80 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-3xl p-5 ${isDesk ? 'p-6 grid grid-cols-12 gap-6 items-center' : 'space-y-4'} shadow-xl">
+    <div class="${isDesk ? 'col-span-5' : ''} flex justify-between items-start">
       <div>
         <span class="text-[11px] font-semibold text-indigo-300 uppercase tracking-wider">Restante do Mês (${mn[m]})</span>
-        <h2 class="text-3xl font-extrabold text-emerald-400 mt-1">R$ ${d.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</h2>
-        <p class="text-[10px] text-slate-400 mt-0.5">Saldo real descontando apenas o que foi pago</p>
+        <h2 class="${isDesk ? 'text-4xl' : 'text-3xl'} font-extrabold text-emerald-400 mt-1">R$ ${d.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</h2>
+        <p class="text-[11px] text-slate-400 mt-1">Saldo real descontando apenas o que foi pago</p>
       </div>
-      <div class="p-2.5 bg-indigo-500/20 rounded-2xl border border-indigo-500/30">
-        <i data-lucide="wallet" class="w-5 h-5 text-indigo-400"></i>
-      </div>
+      ${!isDesk ? `<div class="p-2.5 bg-indigo-500/20 rounded-2xl border border-indigo-500/30"><i data-lucide="wallet" class="w-5 h-5 text-indigo-400"></i></div>` : ''}
     </div>
 
-    <div class="grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-2xl border border-slate-800/80 text-center">
+    <div class="${isDesk ? 'col-span-7' : ''} grid grid-cols-3 gap-3 bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80 text-center">
       <div>
-        <span class="text-[9px] text-slate-400 block font-medium">Ganhos</span>
-        <span class="text-xs font-bold text-emerald-400">R$ ${d.income.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+        <span class="text-[10px] text-slate-400 block font-medium">Ganhos</span>
+        <span class="${isDesk ? 'text-base' : 'text-xs'} font-bold text-emerald-400">R$ ${d.income.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
       </div>
       <div class="border-x border-slate-800">
-        <span class="text-[9px] text-slate-400 block font-medium">Gastos Pagos</span>
-        <span class="text-xs font-bold text-rose-400">R$ ${d.expensePaid.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+        <span class="text-[10px] text-slate-400 block font-medium">Gastos Pagos</span>
+        <span class="${isDesk ? 'text-base' : 'text-xs'} font-bold text-rose-400">R$ ${d.expensePaid.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
       </div>
       <div>
-        <span class="text-[9px] text-amber-400 block font-medium">A Pagar</span>
-        <span class="text-xs font-bold text-amber-400">R$ ${d.expensePending.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+        <span class="text-[10px] text-amber-400 block font-medium">A Pagar</span>
+        <span class="${isDesk ? 'text-base' : 'text-xs'} font-bold text-amber-400">R$ ${d.expensePending.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
       </div>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-3">
-  <div onclick="switchTab('gleyce')" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-pink-500/50"><div class="flex items-center gap-3">${gleyceImg}<div><h4 class="text-xs font-semibold text-white">Gleyce (Dia 5)</h4><p class="text-[11px] text-slate-400">Restante: R$ ${d.gleyce.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</p></div></div><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i></div>
-  <div onclick="switchTab('guilherme15')" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-blue-500/50"><div class="flex items-center gap-3">${guilhermeImg}<div><h4 class="text-xs font-semibold text-white">Guilherme (Dia 15)</h4><p class="text-[11px] text-slate-400">Restante: R$ ${d.guilherme15.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</p></div></div><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i></div>
-  <div onclick="switchTab('guilherme30')" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-purple-500/50"><div class="flex items-center gap-3">${guilherme30Img}<div><h4 class="text-xs font-semibold text-white">Guilherme (Dia 30)</h4><p class="text-[11px] text-slate-400">Restante: R$ ${d.guilherme30.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</p></div></div><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i></div>
+  <div class="grid ${isDesk ? 'grid-cols-3 gap-4' : 'grid-cols-1 gap-3'}">
+    <div onclick="switchTab('gleyce')" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-pink-500/50 transition">
+      <div class="flex items-center gap-3">${gleyceImg}<div><h4 class="text-xs font-semibold text-white">Gleyce (Dia 5)</h4><p class="text-[11px] text-slate-400">Restante: <strong class="text-slate-200">R$ ${d.gleyce.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></p></div></div>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+    </div>
+    <div onclick="switchTab('guilherme15')" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-blue-500/50 transition">
+      <div class="flex items-center gap-3">${guilhermeImg}<div><h4 class="text-xs font-semibold text-white">Guilherme (Dia 15)</h4><p class="text-[11px] text-slate-400">Restante: <strong class="text-slate-200">R$ ${d.guilherme15.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></p></div></div>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+    </div>
+    <div onclick="switchTab('guilherme30')" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-purple-500/50 transition">
+      <div class="flex items-center gap-3">${guilherme30Img}<div><h4 class="text-xs font-semibold text-white">Guilherme (Dia 30)</h4><p class="text-[11px] text-slate-400">Restante: <strong class="text-slate-200">R$ ${d.guilherme30.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></p></div></div>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+    </div>
   </div>
-  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl"><h3 class="text-xs font-semibold text-slate-300 mb-3 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-400"></i>Evolução de ${yr}</h3><div class="h-48 w-full relative"><canvas id="annualChart"></canvas></div></div></div>`;
+
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl">
+    <h3 class="text-xs font-semibold text-slate-300 mb-3 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-400"></i>Evolução de ${yr}</h3>
+    <div class="${isDesk ? 'h-72' : 'h-48'} w-full relative"><canvas id="annualChart"></canvas></div>
+  </div></div>`;
   initChart(yr);
 }
 
 function renderCycle(c,yr,m,key){
+  const isDesk = window.appState.isDesktop;
   const tot=calcCycle(yr,m,key);
   const cfg={gleyce:['Gleyce (Dia 5)','Dia 5','user','bg-pink-500/10 text-pink-400 border-pink-500/20'],guilherme15:['Guilherme (Dia 15)','Dia 15','calendar','bg-blue-500/10 text-blue-400 border-blue-500/20'],guilherme30:['Guilherme (Dia 30)','Dia 30','calendar-check','bg-purple-500/10 text-purple-400 border-purple-500/20']}[key];
   
   let h=`<div class="space-y-4"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl">
-  <div class="flex justify-between items-start mb-4"><div class="flex items-center gap-3"><div class="p-3 rounded-2xl border ${cfg[3]}"><i data-lucide="${cfg[2]}" class="w-6 h-6"></i></div><div><h2 class="text-base font-bold text-white">${cfg[0]}</h2><p class="text-xs text-slate-400">${cfg[1]}</p></div></div><button onclick="openAddModalWithCycle('${key}')" class="bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 p-2 rounded-xl text-xs font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add</button></div>
+  <div class="flex justify-between items-start mb-4"><div class="flex items-center gap-3"><div class="p-3 rounded-2xl border ${cfg[3]}"><i data-lucide="${cfg[2]}" class="w-6 h-6"></i></div><div><h2 class="text-base font-bold text-white">${cfg[0]}</h2><p class="text-xs text-slate-400">${cfg[1]}</p></div></div><button onclick="openAddModalWithCycle('${key}')" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Adicionar</button></div>
   
-  <div class="grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-2xl border border-slate-800/80 text-center">
-  <div><span class="text-[10px] text-slate-400 block font-medium">Ganhos</span><span class="text-xs font-bold text-emerald-400">R$ ${tot.income.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
-  <div class="border-x border-slate-800"><span class="text-[10px] text-slate-400 block font-medium">Total Contas</span><span class="text-xs font-bold text-rose-400">R$ ${tot.expenseTotal.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
-  <div><span class="text-[10px] text-slate-400 block font-medium">Restante</span><span class="text-xs font-bold ${tot.realBalance>=0?'text-emerald-400':'text-rose-400'}">R$ ${tot.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
-  </div></div><div class="space-y-2"><h3 class="text-xs font-semibold text-slate-400 px-1 uppercase">Lançamentos</h3>`;
+  <div class="grid grid-cols-3 gap-2 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800/80 text-center">
+  <div><span class="text-[10px] text-slate-400 block font-medium">Ganhos</span><span class="${isDesk ? 'text-sm' : 'text-xs'} font-bold text-emerald-400">R$ ${tot.income.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
+  <div class="border-x border-slate-800"><span class="text-[10px] text-slate-400 block font-medium">Total Contas</span><span class="${isDesk ? 'text-sm' : 'text-xs'} font-bold text-rose-400">R$ ${tot.expenseTotal.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
+  <div><span class="text-[10px] text-slate-400 block font-medium">Restante</span><span class="${isDesk ? 'text-sm' : 'text-xs'} font-bold ${tot.realBalance>=0?'text-emerald-400':'text-rose-400'}">R$ ${tot.realBalance.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
+  </div></div><div class="space-y-2"><h3 class="text-xs font-semibold text-slate-400 px-1 uppercase">Lançamentos</h3><div class="grid ${isDesk ? 'grid-cols-2 gap-3' : 'grid-cols-1 gap-2'}">`;
   
-  if(tot.list.length===0)h+=`<div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-8 text-center text-slate-500 text-xs">Nenhum lançamento.</div>`;
+  if(tot.list.length===0)h+=`<div class="col-span-full bg-slate-900/50 border border-slate-800/80 rounded-2xl p-8 text-center text-slate-500 text-xs">Nenhum lançamento.</div>`;
   else tot.list.forEach(i=>{
   const inc=i.type==='income';
-  h+=`<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between shadow">
+  const dayVal = i.dueDay || getDefaultDueDay(key);
+  const instSummary = getInstallmentSummaryLabel(i);
+
+  h+=`<div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 flex items-center justify-between shadow transition">
     <div class="flex items-center gap-3">
       ${!inc ? `<input type="checkbox" ${i.paid?'checked':''} onchange="togglePaidStatus('${key}','${i.id}')" class="w-4 h-4 rounded border-slate-700 text-indigo-600 focus:ring-indigo-500 bg-slate-800 cursor-pointer">` : ''}
       <div class="w-8 h-8 rounded-xl ${inc?'bg-emerald-500/20 text-emerald-400':'bg-rose-500/20 text-rose-400'} flex items-center justify-center"><i data-lucide="${inc?'arrow-down-left':'arrow-up-right'}" class="w-3.5 h-3.5"></i></div>
       <div>
-        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">${i.desc} ${i.isFixed?'<span class="bg-indigo-500/20 text-indigo-400 text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="repeat" class="w-2.5 h-2.5"></i>Fixa</span>':''}</h4>
-        <span class="text-[10px] ${i.paid?'text-emerald-400 font-semibold':'text-slate-400'}">${inc?'Receita':(i.paid?'PAGO':'Pendente')}</span>
+        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">${i.desc} 
+          ${i.isFixed?'<span class="bg-indigo-500/20 text-indigo-400 text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="repeat" class="w-2.5 h-2.5"></i>Fixa</span>':''}
+          ${i.isInstallment?'<span class="bg-amber-500/20 text-amber-400 text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="layers" class="w-2.5 h-2.5"></i>Parc</span>':''}
+        </h4>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">${inc?'Receb.':'Venc.'} dia ${dayVal}</span>
+          <span class="text-[10px] ${i.paid?'text-emerald-400 font-semibold':'text-slate-400'}">${inc?'Receita':(i.paid?'PAGO':'Pendente')}</span>
+        </div>
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span class="text-xs font-bold ${inc?'text-emerald-400':'text-slate-200'}">${inc?'+':'-'} R$ ${i.value.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+      <div class="text-right">
+        <span class="text-xs font-bold block ${inc?'text-emerald-400':'text-slate-200'}">${inc?'+':'-'} R$ ${i.value.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+        ${instSummary}
+      </div>
       <button onclick="openEditModal('${key}','${i.id}')" class="text-slate-500 hover:text-indigo-400 p-1"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
-      <button onclick="deleteTransaction('${key}','${i.id}')" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      ${i.groupKey && i.isInstallment ? `
+        <button onclick="deleteInstallmentGroup('${i.groupKey}')" title="Excluir todas as parcelas" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      ` : `
+        <button onclick="deleteTransaction('${key}','${i.id}')" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      `}
     </div>
   </div>`;
   });
-  c.innerHTML=h+`</div></div>`;
+  c.innerHTML=h+`</div></div></div>`;
 }
 
 function renderFixed(c){
+  const isDesk = window.appState.isDesktop;
   let fixedMap = new Map();
   YEARS.forEach(y => {
     for(let m=0; m<12; m++){
@@ -573,7 +1131,7 @@ function renderFixed(c){
         ['gleyce','guilherme15','guilherme30'].forEach(ck => {
           (monthData[ck]||[]).forEach(item => {
             if(item.isFixed && item.groupKey && !fixedMap.has(item.groupKey)){
-              fixedMap.set(item.groupKey, {...item, cycleName: ck==='gleyce'?'Gleyce (Dia 5)':ck==='guilherme15'?'Guilherme (15)':'Guilherme (30)'});
+              fixedMap.set(item.groupKey, {...item, cycleKey: ck, cycleName: ck==='gleyce'?'Gleyce (Dia 5)':ck==='guilherme15'?'Guilherme (15)':'Guilherme (30)'});
             }
           });
         });
@@ -582,39 +1140,375 @@ function renderFixed(c){
   });
 
   const fixedList = Array.from(fixedMap.values());
-  let h = `<div class="space-y-4"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="repeat" class="w-5 h-5 text-indigo-400"></i>Contas Fixas Recorrentes</h2><p class="text-xs text-slate-400 mt-1">Essas contas se repetem nos 24 meses do histórico.</p></div><div class="space-y-2">`;
+  let h = `<div class="space-y-4"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="repeat" class="w-5 h-5 text-indigo-400"></i>Contas Fixas Recorrentes</h2><p class="text-xs text-slate-400 mt-1">Essas contas se repetem por prazo indeterminado em todos os meses e anos.</p></div><div class="grid ${isDesk ? 'grid-cols-2 gap-3' : 'grid-cols-1 gap-2'}">`;
   
   if(fixedList.length === 0) {
-    h += `<div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-8 text-center text-slate-500 text-xs">Nenhuma conta fixa cadastrada.<br>Ao criar um lançamento, marque "Conta Fixa".</div>`;
+    h += `<div class="col-span-full bg-slate-900/50 border border-slate-800/80 rounded-2xl p-8 text-center text-slate-500 text-xs">Nenhuma conta fixa cadastrada.</div>`;
   } else {
     fixedList.forEach(i => {
       const inc = i.type === 'income';
-      h += `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between shadow"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl ${inc?'bg-emerald-500/20 text-emerald-400':'bg-indigo-500/20 text-indigo-400'} flex items-center justify-center"><i data-lucide="repeat" class="w-4 h-4"></i></div><div><h4 class="text-xs font-bold text-white">${i.desc}</h4><span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md">${i.cycleName}</span></div></div><div class="flex items-center gap-3"><span class="text-xs font-bold ${inc?'text-emerald-400':'text-slate-200'}">R$ ${i.value.toLocaleString('pt-BR',{minimumFractionDigits:2})} /mês</span><button onclick="deleteFixedGroup('${i.groupKey}')" title="Excluir de todos os meses" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
+      const dayVal = i.dueDay || getDefaultDueDay(i.cycleKey);
+      h += `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between shadow"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl ${inc?'bg-emerald-500/20 text-emerald-400':'bg-indigo-500/20 text-indigo-400'} flex items-center justify-center"><i data-lucide="repeat" class="w-4 h-4"></i></div><div><h4 class="text-xs font-bold text-white">${i.desc}</h4><div class="flex items-center gap-1.5 mt-0.5"><span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md">${i.cycleName}</span><span class="text-[10px] bg-slate-800/70 text-indigo-300 px-2 py-0.5 rounded-md">${inc?'Receb.':'Venc.'} dia ${dayVal}</span></div></div></div><div class="flex items-center gap-3"><span class="text-xs font-bold ${inc?'text-emerald-400':'text-slate-200'}">R$ ${i.value.toLocaleString('pt-BR',{minimumFractionDigits:2})} /mês</span><button onclick="deleteFixedGroup('${i.groupKey}')" title="Excluir de todos os meses" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
     });
   }
   c.innerHTML = h + `</div></div>`;
 }
 
+// ================= CRONOGRAMA GANTT (FIXAS POR ÚLTIMO) =================
+function renderGanttView(c, yr) {
+  const isDesk = window.appState.isDesktop;
+  if (window.appState.selectedGanttMonth !== null) {
+    renderGanttMonthDaysChart(c, yr, window.appState.selectedGanttMonth);
+    return;
+  }
+
+  let itemMap = new Map();
+
+  YEARS.forEach(y => {
+    for (let m = 0; m < 12; m++) {
+      const monthData = window.appState.transactions[y]?.[m];
+      if (monthData) {
+        ['gleyce', 'guilherme15', 'guilherme30'].forEach(ck => {
+          (monthData[ck] || []).forEach(item => {
+            const key = item.groupKey || item.id;
+            if (!itemMap.has(key)) {
+              itemMap.set(key, {
+                id: item.id,
+                groupKey: key,
+                cycleKey: ck,
+                dueDay: item.dueDay || getDefaultDueDay(ck),
+                desc: item.desc.replace(/\s\(\d+\/\d+\)$/, ''),
+                value: item.value,
+                totalPurchaseValue: item.totalPurchaseValue || (item.isInstallment ? item.value * (item.totalInstallments || 2) : item.value),
+                type: item.type,
+                isFixed: !!item.isFixed,
+                isInstallment: !!item.isInstallment,
+                totalInstallments: item.totalInstallments || 1,
+                activeMonths: {}
+              });
+            }
+            const record = itemMap.get(key);
+            if (!record.activeMonths[y]) record.activeMonths[y] = [];
+            if (!record.activeMonths[y].includes(m)) {
+              record.activeMonths[y].push(m);
+            }
+          });
+        });
+      }
+    }
+  });
+
+  itemMap.forEach(record => {
+    if (record.isFixed) {
+      YEARS.forEach(y => {
+        record.activeMonths[y] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      });
+    }
+  });
+
+  const ganttItems = Array.from(itemMap.values())
+    .filter(i => i.activeMonths[yr] && i.activeMonths[yr].length > 0)
+    .sort((a, b) => (a.isFixed ? 1 : 0) - (b.isFixed ? 1 : 0));
+
+  const dynamicHeight = Math.max(isDesk ? 340 : 280, ganttItems.length * 26 + 60);
+
+  let h = `<div class="space-y-4">
+    <div class="bg-gradient-to-br from-indigo-900/80 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-3xl p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-amber-400"></i>Cronograma Gantt (${yr})</h2>
+        <p class="text-xs text-slate-400 mt-1">Parceladas, pontuais e fixas (por último, em todos os meses/anos). Clique para detalhar o mês.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300 bg-slate-950/50 px-3 py-2 rounded-2xl border border-slate-800">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>Parcelada / Pontual</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-pink-500 inline-block"></span>Gleyce</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span>Receita</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></span>Fixa (Indeterminada)</span>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl overflow-x-auto">
+      <div class="${isDesk ? 'w-full' : 'min-w-[650px]'} relative" style="height: ${dynamicHeight}px;">
+        <canvas id="ganttCanvas"></canvas>
+      </div>
+    </div>
+  </div>`;
+
+  c.innerHTML = h;
+  setTimeout(() => initGanttChart(ganttItems, yr), 50);
+}
+
+function initGanttChart(items, yr) {
+  const ctx = document.getElementById('ganttCanvas');
+  if (!ctx) return;
+
+  const labels = items.map(i => {
+    const prefix = i.isFixed ? '∞ ' : '';
+    const fullLabel = prefix + i.desc;
+    return fullLabel.length > 24 ? fullLabel.substr(0, 24) + '...' : fullLabel;
+  });
+
+  const dataPoints = items.map(i => {
+    if (i.isFixed) return [0, 12];
+    const months = i.activeMonths[yr] || [];
+    const minM = Math.min(...months);
+    const maxM = Math.max(...months);
+    return [minM, maxM + 1];
+  });
+
+  const backgroundColors = items.map(i => {
+    if (i.type === 'income') return 'rgba(52, 211, 153, 0.85)';
+    if (i.isFixed) return 'rgba(99, 102, 241, 0.85)';
+    if (i.cycleKey === 'gleyce') return 'rgba(236, 72, 153, 0.85)';
+    return 'rgba(245, 158, 11, 0.85)';
+  });
+
+  if (ganttChartInst) ganttChartInst.destroy();
+
+  ganttChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Meses Ativos',
+        data: dataPoints,
+        backgroundColor: backgroundColors,
+        borderRadius: 4,
+        borderSkipped: false,
+        barThickness: 10,
+        maxBarThickness: 12
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (e, elements, chart) => {
+        const canvasPosition = Chart.helpers.getRelativePosition(e, chart);
+        const dataX = chart.scales.x.getValueForPixel(canvasPosition.x);
+        
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          const item = items[index];
+          if (item.isFixed && dataX !== undefined && dataX >= 0 && dataX < 12) {
+            openGanttMonth(Math.floor(dataX));
+          } else {
+            const months = item.activeMonths[yr] || [0];
+            openGanttMonth(months[0]);
+          }
+        } else if (dataX !== undefined && dataX >= 0 && dataX < 12) {
+          openGanttMonth(Math.floor(dataX));
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const item = items[context.dataIndex];
+              if (item.isFixed) {
+                return `${item.desc} (Fixa • Dia ${item.dueDay}): Todos os meses (Jan a Dez) • R$ ${item.value.toFixed(2)}/mês`;
+              }
+              const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+              const start = monthNames[context.raw[0]];
+              const end = monthNames[context.raw[1] - 1];
+              const instInfo = item.isInstallment ? ` • Total: R$ ${item.totalPurchaseValue.toFixed(2)} (${item.totalInstallments}x de R$ ${item.value.toFixed(2)})` : '';
+              return `${item.desc} (Dia ${item.dueDay}): ${start} até ${end}${instInfo}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: 0,
+          max: 12,
+          ticks: {
+            stepSize: 1,
+            color: '#94a3b8',
+            font: { size: 10 },
+            callback: function(value) {
+              const ms = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+              return ms[value] || '';
+            }
+          },
+          grid: { color: 'rgba(51, 65, 85, 0.3)' }
+        },
+        y: {
+          ticks: { color: '#e2e8f0', font: { size: 11, weight: 'bold' } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+}
+
+function renderGanttMonthDaysChart(c, yr, mIdx) {
+  const isDesk = window.appState.isDesktop;
+  const mn = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const monthData = window.appState.transactions[yr]?.[mIdx] || { gleyce: [], guilherme15: [], guilherme30: [] };
+
+  let dayItems = [];
+  ['gleyce', 'guilherme15', 'guilherme30'].forEach(ck => {
+    (monthData[ck] || []).forEach(item => {
+      const realDay = item.dueDay || getDefaultDueDay(ck);
+      dayItems.push({ ...item, cycleKey: ck, dueDay: realDay });
+    });
+  });
+
+  dayItems.sort((a, b) => {
+    const fixedDiff = (a.isFixed ? 1 : 0) - (b.isFixed ? 1 : 0);
+    if (fixedDiff !== 0) return fixedDiff;
+    return a.dueDay - b.dueDay;
+  });
+
+  const dynamicHeight = Math.max(isDesk ? 340 : 280, dayItems.length * 26 + 60);
+
+  let h = `<div class="space-y-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 shadow-xl flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="calendar-days" class="w-5 h-5 text-indigo-400"></i>${mn[mIdx]} de ${yr}
+        </h2>
+        <p class="text-xs text-slate-400 mt-0.5">Gráfico dos dias reais (1 a 31) de vencimento/recebimento. Clique na conta para editar.</p>
+      </div>
+      <button onclick="closeGanttMonth()" class="bg-slate-800 text-slate-300 px-3 py-2 rounded-xl hover:bg-slate-700 transition flex items-center gap-1 text-xs">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>Voltar
+      </button>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl overflow-x-auto">
+      <div class="${isDesk ? 'w-full' : 'min-w-[750px]'} relative" style="height: ${dynamicHeight}px;">
+        <canvas id="ganttDaysCanvas"></canvas>
+      </div>
+    </div>
+  </div>`;
+
+  c.innerHTML = h;
+  setTimeout(() => initGanttDaysChart(dayItems, mIdx), 50);
+}
+
+function initGanttDaysChart(items, mIdx) {
+  const ctx = document.getElementById('ganttDaysCanvas');
+  if (!ctx) return;
+
+  const labels = items.map(i => {
+    const prefix = i.isFixed ? '∞ ' : '';
+    const fullLabel = prefix + i.desc;
+    return fullLabel.length > 22 ? fullLabel.substr(0, 22) + '...' : fullLabel;
+  });
+
+  const dataPoints = items.map(i => [i.dueDay - 0.35, i.dueDay + 0.35]);
+
+  const backgroundColors = items.map(i => {
+    if (i.type === 'income') return 'rgba(52, 211, 153, 0.85)';
+    if (i.isFixed) return 'rgba(99, 102, 241, 0.85)';
+    if (i.cycleKey === 'gleyce') return 'rgba(236, 72, 153, 0.85)';
+    return 'rgba(245, 158, 11, 0.85)';
+  });
+
+  const cycleLabels = { gleyce: 'Gleyce (Dia 5)', guilherme15: 'Guilherme (Dia 15)', guilherme30: 'Guilherme (Dia 30)' };
+
+  if (ganttDaysChartInst) ganttDaysChartInst.destroy();
+
+  ganttDaysChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Dia do Mês',
+        data: dataPoints,
+        backgroundColor: backgroundColors,
+        borderRadius: 4,
+        borderSkipped: false,
+        barThickness: 10,
+        maxBarThickness: 12
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (e, elements) => {
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          const item = items[index];
+          window.appState.selectedMonth = mIdx;
+          openEditModal(item.cycleKey, item.id);
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const item = items[context.dataIndex];
+              const tipo = item.type === 'income' ? 'Recebimento' : 'Vencimento';
+              const totalStr = item.isInstallment ? ` (Total: R$ ${(item.totalPurchaseValue || item.value * (item.totalInstallments || 2)).toFixed(2)} em ${item.totalInstallments}x)` : '';
+              return `${item.desc}: ${tipo} Dia ${item.dueDay} • Ciclo: ${cycleLabels[item.cycleKey]} (R$ ${item.value.toFixed(2)}${totalStr})`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: 1,
+          max: 31,
+          ticks: {
+            stepSize: 1,
+            color: '#94a3b8',
+            font: { size: 9 },
+            callback: function(value) { return 'D' + value; }
+          },
+          grid: { color: 'rgba(51, 65, 85, 0.3)' }
+        },
+        y: {
+          ticks: { color: '#e2e8f0', font: { size: 10, weight: 'bold' } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+}
+
 function renderList(c,yr,m){
+  const isDesk = window.appState.isDesktop;
   const d=calcMonth(yr,m);
   const all=[...d.gleyce.list.map(i=>({...i,cN:'Gleyce (Dia 5)',cK:'gleyce'})),...d.guilherme15.list.map(i=>({...i,cN:'Guilherme (15)',cK:'guilherme15'})),...d.guilherme30.list.map(i=>({...i,cN:'Guilherme (30)',cK:'guilherme30'}))];
-  let h=`<div class="space-y-4"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="list-checks" class="w-5 h-5 text-indigo-400"></i>Contas do Mês</h2></div><div class="space-y-2">`;
-  if(all.length===0)h+=`<div class="text-center py-8 text-slate-500 text-xs">Vazio.</div>`;
+  all.sort((a,b) => (a.dueDay || getDefaultDueDay(a.cK)) - (b.dueDay || getDefaultDueDay(b.cK)));
+
+  let h=`<div class="space-y-4"><div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl"><h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="list-checks" class="w-5 h-5 text-indigo-400"></i>Contas do Mês</h2></div><div class="grid ${isDesk ? 'grid-cols-2 gap-3' : 'grid-cols-1 gap-2'}">`;
+  if(all.length===0)h+=`<div class="col-span-full text-center py-8 text-slate-500 text-xs">Vazio.</div>`;
   else all.forEach(i=>{
   const inc=i.type==='income';
-  h+=`<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between shadow">
+  const dayVal = i.dueDay || getDefaultDueDay(i.cK);
+  const instSummary = getInstallmentSummaryLabel(i);
+
+  h+=`<div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 flex items-center justify-between shadow transition">
     <div class="flex items-center gap-3">
       ${!inc ? `<input type="checkbox" ${i.paid?'checked':''} onchange="togglePaidStatus('${i.cK}','${i.id}')" class="w-4 h-4 rounded border-slate-700 text-indigo-600 focus:ring-indigo-500 bg-slate-800 cursor-pointer">` : ''}
       <div class="w-8 h-8 rounded-xl ${inc?'bg-emerald-500/20 text-emerald-400':'bg-indigo-500/20 text-indigo-400'} flex items-center justify-center"><i data-lucide="${inc?'trending-up':'credit-card'}" class="w-3.5 h-3.5"></i></div>
       <div>
-        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">${i.desc} ${i.isFixed?'<span class="bg-indigo-500/20 text-indigo-400 text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="repeat" class="w-2.5 h-2.5"></i>Fixa</span>':''}</h4>
-        <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md">${i.cN} ${i.paid?'(PAGO)':''}</span>
+        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">${i.desc} 
+          ${i.isFixed?'<span class="bg-indigo-500/20 text-indigo-400 text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="repeat" class="w-2.5 h-2.5"></i>Fixa</span>':''}
+          ${i.isInstallment?'<span class="bg-amber-500/20 text-amber-400 text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="layers" class="w-2.5 h-2.5"></i>Parc</span>':''}
+        </h4>
+        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+          <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md">${i.cN}</span>
+          <span class="text-[10px] bg-slate-800/70 text-indigo-300 px-2 py-0.5 rounded-md">${inc?'Receb.':'Venc.'} dia ${dayVal}</span>
+          ${i.paid?'<span class="text-[10px] text-emerald-400 font-semibold">PAGO</span>':''}
+        </div>
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span class="text-xs font-bold ${inc?'text-emerald-400':'text-slate-200'}">R$ ${i.value.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+      <div class="text-right">
+        <span class="text-xs font-bold block ${inc?'text-emerald-400':'text-slate-200'}">${inc?'+':'-'} R$ ${i.value.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+        ${instSummary}
+      </div>
       <button onclick="openEditModal('${i.cK}','${i.id}')" class="text-slate-500 hover:text-indigo-400 p-1"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
-      <button onclick="deleteTransaction('${i.cK}','${i.id}')" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      ${i.groupKey && i.isInstallment ? `
+        <button onclick="deleteInstallmentGroup('${i.groupKey}')" title="Excluir todas as parcelas" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      ` : `
+        <button onclick="deleteTransaction('${i.cK}','${i.id}')" class="text-slate-500 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      `}
     </div>
   </div>`;
   });
@@ -626,7 +1520,7 @@ function initChart(yr){
   const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],ex=[],inc=[];
   for(let m=0;m<12;m++){const r=calcMonth(yr,m);ex.push(r.expensePaid);inc.push(r.income);}
   if(chartInst)chartInst.destroy();
-  chartInst=new Chart(ctx,{type:'bar',data:{labels:ms,datasets:[{label:'Ganhos',data:inc,backgroundColor:'rgba(52, 211, 153, 0.6)',borderRadius:4},{label:'Gastos Pagos',data:ex,backgroundColor:'rgba(244, 63, 94, 0.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:9}}},y:{grid:{color:'rgba(51, 65, 85, 0.3)'},ticks:{color:'#64748b',font:{size:9}}}}}});
+  chartInst=new Chart(ctx,{type:'bar',data:{labels:ms,datasets:[{label:'Ganhos',data:inc,backgroundColor:'rgba(52, 211, 153, 0.6)',borderRadius:4},{label:'Gastos Pagos',data:ex,backgroundColor:'rgba(244, 63, 94, 0.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:10}}},y:{grid:{color:'rgba(51, 65, 85, 0.3)'},ticks:{color:'#64748b',font:{size:10}}}}}});
 }
 
 window.addEventListener('DOMContentLoaded',initSync);
